@@ -42,31 +42,36 @@ void draw_key_grid(uint8_t layer) {
     // Clear screen
     qp_rect(lcd, 0, 0, 239, 279, 0, 0, 0, true);
 
+    // Draw keyboard name at top (centered)
+    int16_t title_width = qp_textwidth(font, "0x6D38");
+    uint8_t title_x     = (240 - title_width) / 2;
+    qp_drawtext_recolor(lcd, title_x, 5, font, "0x6D38", 255, 255, 255, 0, 0, 0);
+
     // Key layout: 3 cols × 4 rows (with padding for rounded display edges)
     const uint8_t key_width  = 66;
-    const uint8_t key_height = 60;
+    const uint8_t key_height = 50;
     const uint8_t padding    = 4;
     const uint8_t start_x    = 15;
-    const uint8_t start_y    = 15;
+    const uint8_t start_y    = 35;
 
     for (uint8_t row = 0; row < 4; row++) {
         for (uint8_t col = 0; col < 3; col++) {
             uint8_t x = start_x + col * (key_width + padding);
             uint8_t y = start_y + row * (key_height + padding);
 
-            // Draw rounded rectangle with white border
+            // Draw rounded rectangle with gray border
             const uint8_t radius = 6;
 
-            // Draw main white rectangles (horizontal and vertical bars)
-            qp_rect(lcd, x + radius, y, x + key_width - radius - 1, y + key_height - 1, 0, 0, 255, true);
-            qp_rect(lcd, x, y + radius, x + radius - 1, y + key_height - radius - 1, 0, 0, 255, true);
-            qp_rect(lcd, x + key_width - radius, y + radius, x + key_width - 1, y + key_height - radius - 1, 0, 0, 255, true);
+            // Draw main gray rectangles (horizontal and vertical bars)
+            qp_rect(lcd, x + radius, y, x + key_width - radius - 1, y + key_height - 1, 128, 128, 128, true);
+            qp_rect(lcd, x, y + radius, x + radius - 1, y + key_height - radius - 1, 128, 128, 128, true);
+            qp_rect(lcd, x + key_width - radius, y + radius, x + key_width - 1, y + key_height - radius - 1, 128, 128, 128, true);
 
-            // Draw white circles at corners for rounded effect
-            qp_circle(lcd, x + radius, y + radius, radius, 0, 0, 255, true);
-            qp_circle(lcd, x + key_width - radius - 1, y + radius, radius, 0, 0, 255, true);
-            qp_circle(lcd, x + radius, y + key_height - radius - 1, radius, 0, 0, 255, true);
-            qp_circle(lcd, x + key_width - radius - 1, y + key_height - radius - 1, radius, 0, 0, 255, true);
+            // Draw gray circles at corners for rounded effect
+            qp_circle(lcd, x + radius, y + radius, radius, 128, 128, 128, true);
+            qp_circle(lcd, x + key_width - radius - 1, y + radius, radius, 128, 128, 128, true);
+            qp_circle(lcd, x + radius, y + key_height - radius - 1, radius, 128, 128, 128, true);
+            qp_circle(lcd, x + key_width - radius - 1, y + key_height - radius - 1, radius, 128, 128, 128, true);
 
             // Inner black fill (with smaller radius for border effect)
             const uint8_t inner_radius = 4;
@@ -109,6 +114,15 @@ void draw_key_grid(uint8_t layer) {
                 snprintf(key_text, sizeof(key_text), "BOOT");
             } else if (keycode == KC_TRNS) {
                 snprintf(key_text, sizeof(key_text), "---");
+            } else if (keycode >= QK_TOGGLE_LAYER && keycode <= QK_TOGGLE_LAYER_MAX) {
+                uint8_t target_layer = keycode - QK_TOGGLE_LAYER;
+                snprintf(key_text, sizeof(key_text), "TG%d", target_layer);
+            } else if (keycode >= QK_MOMENTARY && keycode <= QK_MOMENTARY_MAX) {
+                uint8_t target_layer = keycode - QK_MOMENTARY;
+                snprintf(key_text, sizeof(key_text), "MO%d", target_layer);
+            } else if (keycode >= QK_TO && keycode <= QK_TO_MAX) {
+                uint8_t target_layer = keycode - QK_TO;
+                snprintf(key_text, sizeof(key_text), "TO%d", target_layer);
             } else {
                 snprintf(key_text, sizeof(key_text), "?");
             }
@@ -117,7 +131,7 @@ void draw_key_grid(uint8_t layer) {
             int16_t text_width = qp_textwidth(font, key_text);
             uint8_t text_x     = x + (key_width - text_width) / 2;
             uint8_t text_y     = y + (key_height - font->line_height) / 2;
-            qp_drawtext_recolor(lcd, text_x, text_y, font, key_text, 0, 0, 255, 0, 0, 0);
+            qp_drawtext_recolor(lcd, text_x, text_y, font, key_text, 255, 255, 255, 0, 0, 0);
         }
     }
 
